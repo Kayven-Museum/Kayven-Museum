@@ -13,11 +13,11 @@ export async function getPublishedExhibits(): Promise<Exhibit[]> {
     const merged = new Map(originals.map(e => [e.id, e]));
     for (const row of rows.results) {if(row.deleted)merged.delete(row.id);else merged.set(row.id, JSON.parse(row.published));}
     // Forthcoming entries expose catalogue labels only, never manuscript content.
-    return [...merged.values()].map(e => e.status === 'coming-soon' ? {...e,fullText:'',curatorialNote:'',excerpt:'',image:undefined,imageAlt:undefined} : e).sort((a,b) => 'LERD'.indexOf(a.code[0]) - 'LERD'.indexOf(b.code[0]) || Number(a.code.split('-')[1]) - Number(b.code.split('-')[1]));
+    return [...merged.values()].map(e => e.status === 'coming-soon' ? {...e,fullText:'',curatorialNote:'',excerpt:'',image:undefined,imageAlt:undefined,materials:[]} : e).sort((a,b) => 'LERD'.indexOf(a.code[0]) - 'LERD'.indexOf(b.code[0]) || Number(a.code.split('-')[1]) - Number(b.code.split('-')[1]));
   } catch (error) {
     console.error('Published collection unavailable', error);
     // Do not silently replace published edits with the bundled original versions.
-    return originals.map(e => e.status === 'coming-soon' ? {...e,fullText:'',curatorialNote:'',excerpt:'',image:undefined,imageAlt:undefined} : e).sort((a,b) => 'LERD'.indexOf(a.code[0]) - 'LERD'.indexOf(b.code[0]) || Number(a.code.split('-')[1]) - Number(b.code.split('-')[1]));
+    return originals.map(e => e.status === 'coming-soon' ? {...e,fullText:'',curatorialNote:'',excerpt:'',image:undefined,imageAlt:undefined,materials:[]} : e).sort((a,b) => 'LERD'.indexOf(a.code[0]) - 'LERD'.indexOf(b.code[0]) || Number(a.code.split('-')[1]) - Number(b.code.split('-')[1]));
   }
 }
 export async function getEditable(id: string): Promise<Editable | null> {

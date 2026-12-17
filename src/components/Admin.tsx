@@ -1,3 +1,4 @@
+import {MaterialEditor} from './MaterialEditor';
 import {DeleteControl} from './DeleteControl';
 import {EditorDraftBackup} from './EditorDraftBackup';
 import {ImageEditor} from './ImageEditor';
@@ -18,13 +19,13 @@ export async function EditorForm({record,isNew=false,notice}:{record:Editable;is
  <EditorDraftBackup id={e.id} revision={record.revision} saved={notice==='草稿已保存，公开页面尚未改变。'||notice==='已发布。访客现在可以看到最新内容。'}/><form className="editor-form" action="/api/admin/save" method="post">
  <input type="hidden" name="revision" value={record.revision}/><input type="hidden" name="isNew" value={isNew?'1':'0'}/>
  <section className="editor-metadata"><h2>01 / 展品信息</h2><div className="editor-grid">
- <label>展品编号<input name="code" defaultValue={e.code} readOnly={!isNew} required pattern="[A-Za-z]{1,8}-[0-9]{2,4}" maxLength={13}/><small>例如 L-06 或 NEW-01。已有编号不能更改；所属展馆在下方选择。</small></label>
+ <label>展品编号<input name="code" defaultValue={e.code} readOnly={!isNew} required pattern="[A-Za-z][A-Za-z0-9]{0,7}-[0-9]{2,4}" maxLength={13}/><small>例如 L-06 或 NEW-01。已有编号不能更改；所属展馆在下方选择。</small></label>
  <label>展出状态<select name="status" defaultValue={e.status==='coming-soon'?'coming-soon':'published'}><option value="published">正文已就绪</option><option value="coming-soon">即将展出</option></select><small>即将展出：公开目录保留标题，但不能打开正文。点击“发布到网站”后状态才会生效。</small></label>
  <label className="wide">所属 Museum / 展馆<select name="destination" defaultValue={e.museum+'/'+(e.room??'')} required>{places.map(p=><option key={p.value} value={p.value}>{p.label}</option>)}</select><small>先在博物馆与展馆编辑室发布新空间，再把作品放进去。</small></label><label>中文标题<input name="titleZh" defaultValue={e.titleZh} maxLength={100} required/></label>
  <label>英文标签<input name="titleEn" defaultValue={e.titleEn} maxLength={160} required/></label>
  <label className="wide">关键词<input name="keywords" defaultValue={e.keywords.join(' / ')} maxLength={500}/><small>用 / 分隔，例如：等待 / 回应 / 可能性。</small></label>
  </div></section>
- <ImageEditor value={e}/><section className="editor-writing"><div><h2>02 / 馆长手记</h2><p>这里放展柜记录、策展说明或文章前一页的文字。它会独立显示在正文旁边。</p></div><label><span className="sr-only">馆长手记</span><textarea name="curatorialNote" defaultValue={e.curatorialNote} rows={10} maxLength={20000}/></label></section>
+ {e.room==='grammar-of-flesh'&&<label>馆内排列顺序<input name="order" type="number" min="0" max="9999" defaultValue={e.order}/></label>}<ImageEditor value={e}/>{e.room==='grammar-of-flesh'&&<MaterialEditor initial={e.materials??[]}/>}<section className="editor-writing"><div><h2>02 / 馆长手记</h2><p>这里放展柜记录、策展说明或文章前一页的文字。它会独立显示在正文旁边。</p></div><label><span className="sr-only">馆长手记</span><textarea name="curatorialNote" defaultValue={e.curatorialNote} rows={10} maxLength={20000}/></label></section>
  <section className="editor-writing"><div><h2>03 / 文章正文</h2><p>只放完整文章。空一行分段；以“## ”开头的一行可作为章节或版本标题。</p></div><label><span className="sr-only">文章正文</span><textarea className="body-editor" name="fullText" defaultValue={e.fullText} rows={25} maxLength={100000}/></label></section>
  <div className="editor-actions"><div><button type="submit" name="intent" value="save">保存草稿</button><button type="submit" name="intent" value="preview">保存并预览</button></div><button className="primary" type="submit" name="intent" value="publish">发布到网站</button></div>
  <p className="editor-footnote">发布会更新公开页面，无需重新部署网站。请在离开此页之前保存。</p>

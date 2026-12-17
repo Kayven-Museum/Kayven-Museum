@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/init-database.mjs && next build",
+    "build": "node scripts/init-database.mjs && node scripts/seed-grammar-of-flesh.mjs && next build",
     "start": "next start",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next"
   },

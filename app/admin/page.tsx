@@ -11,7 +11,7 @@ export default async function Admin({searchParams}:{searchParams:Promise<{delete
  let records,museums,rooms;try{[records,museums,rooms]=await Promise.all([getAdminCollection(),listDocs('museum',true),listDocs('room',true)]);}catch(error){console.error('Admin catalogue unavailable',error);return <AdminUnavailable/>;}
  const assigned=new Set<string>();
  const groups=museums.map(({doc:m})=>{
-  const sections=[{id:'main',title:'主展区',records:records.filter(r=>r.exhibit.museum===m.id&&!r.exhibit.room)},...rooms.filter(r=>r.doc.museum===m.id).map(({doc:r})=>({id:r.id,title:`ROOM ${r.number} · ${r.titleZh||r.title}`,records:records.filter(e=>e.exhibit.museum===m.id&&e.exhibit.room===r.id)}))];
+  const sections=[{id:'main',title:'主展区',records:records.filter(r=>r.exhibit.museum===m.id&&!r.exhibit.room)},...rooms.filter(r=>r.doc.museum===m.id).map(({doc:r})=>({id:r.id,title:`ROOM ${r.number} · ${r.titleZh||r.title}`,records:records.filter(e=>e.exhibit.museum===m.id&&e.exhibit.room===r.id).sort((a,b)=>r.id==='grammar-of-flesh'?a.exhibit.order-b.exhibit.order:0)}))];
   sections.forEach(s=>s.records.forEach(r=>assigned.add(r.exhibit.id)));
   return {museum:m,sections,count:sections.reduce((n,s)=>n+s.records.length,0)};
  });

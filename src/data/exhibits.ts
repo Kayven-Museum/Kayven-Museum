@@ -1,6 +1,7 @@
 import { articles } from './articles';
 import type { MuseumId } from './museums';
 export type Exhibit = {
+    materials?: {url:string;mime:string;caption:string}[];
     id: string;
     code: string;
     museum: MuseumId;
